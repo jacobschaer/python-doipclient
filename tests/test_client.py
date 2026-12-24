@@ -1077,6 +1077,20 @@ def test_vm_specific_static_value(mock_socket, mocker):
     assert request_activation_spy.call_count == 1
 
 
+def test_vm_specific_zero_overrides_client_value(mock_socket):
+    sut = DoIPClient(
+        test_ip,
+        test_logical_address,
+        activation_type=None,
+        vm_specific=0x01020304,
+    )
+    sut.request_activation(
+        activation_type=RoutingActivationRequest.ActivationType.Default,
+        vm_specific=0,
+    )
+    assert mock_socket.tx_queue[-1][-4:] == b"\x00\x00\x00\x00"
+
+
 def test_vm_specific_request_activation_bad_value(mock_socket, mocker):
     request_activation_spy = mocker.spy(DoIPClient, "request_activation")
     mock_socket.rx_queue.append(successful_activation_response_with_vm)

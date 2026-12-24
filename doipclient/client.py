@@ -605,7 +605,7 @@ class DoIPClient:
             activation_type,
             vm_specific=(
                 self._validate_vm_specific_value(vm_specific)
-                if vm_specific
+                if vm_specific is not None
                 else self.vm_specific
             ),
         )
