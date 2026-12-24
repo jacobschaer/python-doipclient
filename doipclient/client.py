@@ -224,6 +224,8 @@ class DoIPClient:
     ):
         if ipv6:
             sock = socket.socket(socket.AF_INET6, socket.SOCK_DGRAM)
+            # Must be set before bind() to have an effect
+            sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
 
             # IPv6 version always uses link-local scope multicast address (FF02 16 ::1)
             sock.bind((LINK_LOCAL_MULTICAST_ADDRESS, udp_port))
@@ -246,11 +248,12 @@ class DoIPClient:
             sock.setsockopt(IPPROTO_IPV6, socket.IPV6_JOIN_GROUP, join_data)
         else:
             sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            # Must be set before bind() to have an effect
+            sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
             # IPv4, use INADDR_ANY to listen to all interfaces for broadcasts (not multicast)
             sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
             sock.bind(("", udp_port))
 
-        sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         if timeout is not None:
             sock.settimeout(timeout)
 
