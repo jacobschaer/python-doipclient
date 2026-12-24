@@ -980,6 +980,20 @@ def test_await_ipv4(mock_socket):
     }
 
 
+@pytest.mark.parametrize("ipv6", [False, True])
+def test_udp_socket_sets_reuseaddr_before_bind(mock_socket, monkeypatch, ipv6):
+    """SO_REUSEADDR has no effect if it's set after the socket is bound"""
+    reuseaddr_at_bind = []
+
+    def mock_bind(address):
+        socket_opts = mock_socket.opts.get(socket.SOL_SOCKET, {})
+        reuseaddr_at_bind.append(socket_opts.get(socket.SO_REUSEADDR))
+
+    monkeypatch.setattr(mock_socket, "bind", mock_bind)
+    DoIPClient._create_udp_socket(ipv6=ipv6)
+    assert reuseaddr_at_bind == [True]
+
+
 def test_exception_from_blocking_ssl_socket(mock_socket, mocker):
     """SSL sockets behave slightly different than regular sockets in
     non-blocking mode. They won't raise BlockingIOError but SSLWantWriteError
